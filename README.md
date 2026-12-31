@@ -28,20 +28,33 @@ The vision-based approach uses YOLOv8 pose keypoint extraction and a BiLSTM sequ
 
 ## Objectives
 
-- Monitor heat exposure locally using temperature and humidity readings, rather than relying only on a broad-area alert.
-- Provide a wearable alert path for farmers, including vibration/local-language messaging as a project goal.
-- Protect crops with automatic, condition-based sprinkler activation using temperature and soil moisture as project inputs.
-- Explore elder-care monitoring for cold-room conditions and falls through Carebot, with a neighbor SMS alert as the intended response.
-- Receive an ESP32 wearable packet containing a BPM field, pulse-valid flag, motion-derived fall flag, and packet counter.
-- Display and log available readings through serial output and an OLED.
-- Explore camera-based pose, posture, activity, and fall-related inference on an UNO Q.
-- Organize the project transparently so another person can inspect what is implemented and what remains unknown.
+- Monitor heat exposure locally using temperature and humidity readings, instead of relying only on general area-wide weather alerts
+- Develop a wearable warning system that alerts farmers through vibration and local-language messages (planned)
+- Protect crops with condition-based sprinkler activation using temperature and soil moisture readings (planned)
+- Support elderly safety through fall detection, along with cold-room monitoring and SMS alerts to neighbours (planned)
+- Send motion and fall data from the ESP32 wearable to the receiver over a wireless link
+- Display live readings on an OLED screen and log them through serial output
+- Explore camera-based pose, posture, activity and fall detection using the Arduino UNO Q
 
-## Proposed solution and working principle
+## Proposed Solution and Working Principle
 
-The intended heat solution has a farmer-facing wearable warning path and a crop-watering path. The intended cold solution has a Carebot vision/fall-monitoring path and an emergency notification path. In the supplied code, the environmental receiver reads DHT11 air temperature/humidity and DS18B20 temperature, evaluates an embedded decision tree, and changes LED, buzzer, and relay outputs according to source-defined rules. An ESP32 reads MPU6050 acceleration and sends a fixed-size nRF24L01+ packet to the receiver. Separately, a laptop webcam server streams JPEG frames to an UNO Q vision client; the client contains pose/posture/fall inference code and returns annotated frames.
+ThermoSync brings environmental monitoring, wearable sensing and camera-based vision together to address safety concerns in both hot and cold conditions. The goal is to support farmers, protect crops and improve the safety of elderly people living alone.
 
-These two paths are **not shown as one connected application** in the supplied files. No supplied code connects webcam classifications to the radio receiver, establishes an identity link between camera and wearable, or provides the corresponding App Lab/Python bridge consumer.
+### 1. Environmental Monitoring
+
+The receiver unit is built around the Arduino UNO Q. It reads air temperature and humidity from the DHT11 sensor, along with temperature from the DS18B20. These readings are processed by an embedded decision tree to give an estimated heat-risk level. Based on predefined rules, the system controls the RGB LED, buzzer and relay, while the OLED display and serial output show the current status.
+
+### 2. Wearable Sensing
+
+The wearable unit uses an ESP32 with an MPU6050 motion sensor. It looks for a sudden impact followed by a period of stillness, which may indicate a fall. The information is sent wirelessly to the receiver through nRF24L01+ radio modules. Pulse monitoring is included in the code, with hardware testing still pending.
+
+### 3. Vision-Based Monitoring
+
+A laptop webcam streams live frames to the UNO Q over a network connection. The vision program detects body keypoints and studies how they change over time to analyse posture, activity and possible falls. The annotated frames are then sent back to the laptop. This module currently works independently of the wearable.
+
+### 4. Proposed Extensions
+
+We plan to add wristband alerts in local languages for farmers, soil-moisture based sprinkler control, cold-condition detection, SMS alerts to neighbours and a mobile Carebot for elderly care.
 
 ## System architecture
 
@@ -77,12 +90,9 @@ flowchart LR
   end
 ```
 
-The diagram reflects the source files and their separate data paths. It is not a verified wiring diagram.
-
 ### Intended hot/cold solution design
 
-The following second diagram records the team's stated goals. Dashed arrows identify proposed integrations that are not implemented in the supplied code.
-
+This diagram shows our planned design for hot and cold conditions. Some of these features are still under development.
 ```mermaid
 flowchart LR
   subgraph Hot[Hot conditions: intended solutions]
@@ -101,7 +111,6 @@ flowchart LR
   end
 ```
 
-This concept diagram must not be read as evidence that the dashed integrations or behaviors are implemented.
 
 ## Actual prototype photographs
 
